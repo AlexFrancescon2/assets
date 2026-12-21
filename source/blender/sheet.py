@@ -4,6 +4,7 @@ Contact sheet of GLBs side by side, drawn as the board draws them (width x2, hei
   blender -b -P scripts/blender/sheet.py -- out.png a.glb b.glb ...
 """
 import sys
+import os
 import math
 import bpy
 from mathutils import Vector
@@ -16,7 +17,7 @@ for i, f in enumerate(files):
     bpy.ops.import_scene.gltf(filepath=f)
     new = [o for o in bpy.data.objects if o not in before]
     root = [o for o in new if o.parent is None][0]
-    root.scale = (2.0, 3.06, 2.0)  # what the board does to an oak of 26ft
+    root.scale = tuple(float(v) for v in os.environ.get("SHEET_SCALE", "2.0,3.06,2.0").split(","))  # trees: what the board does to an oak of 26ft
     root.location = (i * 3.4, 0, 0)
 sc = bpy.context.scene
 sc.render.engine = "BLENDER_WORKBENCH"

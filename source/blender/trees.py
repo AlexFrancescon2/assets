@@ -175,17 +175,18 @@ def grow(o, seed):
     tube(wood, [l[0] for l in line], [l[1] * 1.05 for l in line], 12, salt, ridge=0.18, rings_per_seg=2,
          lobes=root_yaws, hflare=min(1.0, trunk_h * 0.5), amt=max(0.2, (spread - 1.0) * 1.1))
 
-    # Roots: strong, thick where they leave the trunk, breaking the ground and diving at the far end.
+    # Roots: they grow OUT of the trunk, not onto it. Each starts well inside the bole and high up, thickest where it
+    # leaves, curves out and down in several steps, and ends blunt at the ground instead of in a thorn.
     base = line[0][0]
     for k in range(n_roots):
         yaw = root_yaws[k]
-        reach = girth * 2.0 * rand.uniform(0.7, 1.3)
+        reach = girth * 1.6 * rand.uniform(0.8, 1.2)
         d = Vector((math.cos(yaw), 0, math.sin(yaw)))
-        rp = [base + Vector((0, 0.55, 0)) + d * girth * 0.55,
-              base + Vector((0, 0.2, 0)) + d * (girth * 0.9 + reach * 0.35),
-              base + Vector((0, 0.04, 0)) + d * (girth * 0.9 + reach * 0.7),
-              base + Vector((0, -0.1, 0)) + d * (girth * 0.9 + reach)]
-        tube(wood, rp, [girth * 0.62, girth * 0.46, girth * 0.28, girth * 0.1], 6, salt + k, ridge=0.2, rings_per_seg=1)
+        rp = [base + Vector((0, 0.85, 0)) + d * girth * 0.3,
+              base + Vector((0, 0.42, 0)) + d * (girth * 0.75 + reach * 0.3),
+              base + Vector((0, 0.1, 0)) + d * (girth * 0.9 + reach * 0.7),
+              base + Vector((0, -0.08, 0)) + d * (girth * 0.9 + reach)]
+        tube(wood, rp, [girth * 0.85, girth * 0.6, girth * 0.4, girth * 0.2], 5, salt + k, ridge=0.2, rings_per_seg=2)
 
     crook = o.get("crook", 0.4)
     tips = []
@@ -243,7 +244,7 @@ def grow(o, seed):
             blob(stand, t + Vector((0, 0.15, 0)), W * 0.2, W * 0.15, W * 0.2, salt + 9 + k, (1, 1, 1), 0.1, 2)
 
     occ = ao([wood, stand], rand)
-    col = [[round(0.4 + 0.6 * a, 4)] * 3 for a in occ[0]]
+    col = [[round(0.64 + 0.36 * a, 4)] * 3 for a in occ[0]]
     rnd = lambda v: [round(c, 4) for c in v]
     return {
         "wood": {"pos": [rnd(v) for v in wood.v], "idx": [i for f in wood.f for i in f], "col": col},
@@ -304,18 +305,19 @@ def remesh(job):
                 if d.length < 1e-6:
                     continue
                 d.normalize()
-                reach = r0 * (0.8 + 0.5 * spread) * rand.uniform(0.8, 1.2)
+                reach = r0 * (0.5 + 0.35 * spread) * rand.uniform(0.85, 1.15)
                 base = pts[0]
-                rp = [base + Vector((0, up, 0)) + d * r0 * 0.55,
-                      base + Vector((0, up * 0.36, 0)) + d * (r0 * 0.9 + reach * 0.35),
-                      base + Vector((0, up * 0.07, 0)) + d * (r0 * 0.9 + reach * 0.7),
-                      base + Vector((0, -0.1, 0)) + d * (r0 * 0.9 + reach)]
-                tube(m, rp, [r0 * 0.5, r0 * 0.36, r0 * 0.22, r0 * 0.08], 6, seed * 0.37 + j + k, ridge=0.2, rings_per_seg=1)
+                up2 = min(0.85, length * root_top * 1.2)
+                rp = [base + Vector((0, up2, 0)) + d * r0 * 0.3,
+                      base + Vector((0, up2 * 0.5, 0)) + d * (r0 * 0.75 + reach * 0.3),
+                      base + Vector((0, up2 * 0.12, 0)) + d * (r0 * 0.9 + reach * 0.7),
+                      base + Vector((0, -0.08, 0)) + d * (r0 * 0.9 + reach)]
+                tube(m, rp, [r0 * 0.75, r0 * 0.55, r0 * 0.38, r0 * 0.2], 5, seed * 0.37 + j + k, ridge=0.2, rings_per_seg=2)
         limbs.append(m)
     occ = ao(limbs + [stand], rand)
     out = []
     for m, o in zip(limbs, occ):
-        out.append({"pos": [[round(c, 4) for c in v] for v in m.v], "idx": [i for f in m.f for i in f], "col": [[round(0.4 + 0.6 * a, 4)] * 3 for a in o]})
+        out.append({"pos": [[round(c, 4) for c in v] for v in m.v], "idx": [i for f in m.f for i in f], "col": [[round(0.64 + 0.36 * a, 4)] * 3 for a in o]})
     return out
 
 
